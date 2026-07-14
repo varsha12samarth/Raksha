@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#14162e" />
+<title>Raksha — Safety Companion</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icons/icon-192.png" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Top status strip -->
+  <header class="statusbar">
+    <div class="brand">
+      <span class="brand-mark"></span>
+      <span class="brand-name">RAKSHA</span>
+    </div>
+    <div class="status-chip" id="locChip">
+      <span class="dot" id="locDot"></span>
+      <span id="locText">Locating…</span>
+    </div>
+  </header>
+
+  <!-- ============ HOME ============ -->
+  <main id="view-home" class="view active">
+
+    <div class="mini-status-row" id="miniStatusRow">
+      <div class="mini-chip"><span id="battChip">🔋 —</span></div>
+      <div class="mini-chip"><span id="netChip">📶 —</span></div>
+      <div class="mini-chip"><span id="gpsChip">🛰️ —</span></div>
+    </div>
+
+    <p class="eyebrow" data-i18n="holdHint">Hold the beacon for three seconds to alert your contacts</p>
+
+    <div class="group-select-row">
+      <label for="alertGroup" data-i18n="alerting">Alerting</label>
+      <select id="alertGroup"></select>
+    </div>
+
+    <div class="beacon-wrap">
+      <div class="ring r1"></div>
+      <div class="ring r2"></div>
+      <div class="ring r3"></div>
+      <button id="sosBtn" class="beacon" aria-label="Hold to send SOS alert">
+        <span id="beaconLabel">SOS</span>
+        <svg id="progressRing" viewBox="0 0 120 120" width="140" height="140">
+          <circle cx="60" cy="60" r="54" />
+        </svg>
+      </button>
+    </div>
+
+    <p class="hint" id="sosHint">Sends your chosen message and live location to the selected contacts, and sounds an alarm.</p>
+
+    <div class="row-scroll">
+      <button class="msg-chip active" data-msg="0">🚨 I need help!</button>
+      <button class="msg-chip" data-msg="1">🚕 Follow me home</button>
+      <button class="msg-chip" data-msg="2">📍 Sharing location</button>
+      <button class="msg-chip" data-msg="3">🆘 In danger, call me</button>
+      <button class="msg-chip" data-msg="4">🚑 Medical assistance</button>
+    </div>
+
+    <section class="panel" id="routePanel">
+      <div class="panel-head">
+        <h2>Route watch</h2>
+        <span class="timer-display" id="routeStatus">Off</span>
+      </div>
+      <p class="panel-note">Pick a saved place as your destination. If you drift far off the direct path there, an alert fires automatically.</p>
+      <select id="routeDestSelect" style="width:100%; margin: 8px 0; background: var(--bg-raised-2); border:1px solid var(--line); color:var(--text); padding:10px; border-radius:10px;"></select>
+      <button class="sheet-btn primary" id="startRouteBtn">Start route watch</button>
+      <button class="sheet-btn ghost" id="stopRouteBtn" style="display:none;">Stop route watch</button>
+      <div id="routeDriftWarning" style="display:none; margin-top:10px;">
+        <p class="panel-note" style="color: var(--coral);">You've drifted off your route. SOS auto-sends in <span id="routeCountdown">60</span>s.</p>
+        <button class="sheet-btn primary" id="onTrackBtn">I'm on track — cancel</button>
+      </div>
+    </section>
+
+    <section class="panel" id="timerPanel">
+      <div class="panel-head">
+        <h2 data-i18n="safetyTimer">Safety timer</h2>
+        <span class="timer-display" id="timerDisplay">Off</span>
+      </div>
+      <input type="text" id="timerLabelInput" placeholder="What's this check-in for? (e.g. Walking home, On a date) — optional" style="width:100%; margin-bottom:8px; background: var(--bg-raised-2); border:1px solid var(--line); color:var(--text); padding:10px; border-radius:10px;" />
+      <div class="timer-btn-row" id="timerButtons">
+        <button class="chip" data-min="10">10 min</button>
+        <button class="chip" data-min="30">30 min</button>
+        <button class="chip" data-min="60">1 hr</button>
+        <button class="chip" data-min="120">2 hr</button>
+      </div>
+      <button class="sheet-btn primary" id="imSafeBtn" style="display:none; margin-top:10px;">I'm safe — cancel timer</button>
+      <p class="panel-note">If the timer runs out and you haven't confirmed you're safe, SOS sends automatically.</p>
+    </section>
+
+    <section class="panel">
+      <h2 data-i18n="quickActions">Quick actions</h2>
+      <div class="quick-grid">
+        <button class="quick-btn" id="shareLocBtn"><span class="qicon">📍</span><span>Share Location</span></button>
+        <button class="quick-btn" id="fakeCallBtn"><span class="qicon">📞</span><span>Fake Call</span></button>
+        <button class="quick-btn" id="quickSosBtn"><span class="qicon">🆘</span><span>Quick SOS</span></button>
+        <button class="quick-btn" id="sirenBtn"><span class="qicon">🔊</span><span>Siren</span></button>
+        <button class="quick-btn" id="flashlightBtn"><span class="qicon">🔦</span><span>Flashlight</span></button>
+        <button class="quick-btn" id="recordBtn"><span class="qicon">⏺️</span><span>Record</span></button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 data-i18n="fakeScreens">Fake screens</h2>
+      <div class="dial-grid">
+        <button class="dial-btn" id="fakeWhatsappBtn"><span>Fake WhatsApp chat</span></button>
+        <button class="dial-btn" id="fakeSmsBtn"><span>Fake incoming SMS</span></button>
+        <button class="dial-btn" id="fakeMeetingBtn"><span>Fake meeting alert</span></button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 data-i18n="nearby">Nearby help</h2>
+      <div class="dial-grid" id="nearbyGrid"></div>
+    </section>
+
+    <section class="panel">
+      <h2 data-i18n="quickDial">Quick dial</h2>
+      <div class="dial-grid" id="dialGrid"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2 data-i18n="handsFree">Hands-free trigger</h2>
+        <label class="switch"><input type="checkbox" id="shakeToggle" aria-label="Enable shake to trigger SOS" /><span class="slider"></span></label>
+      </div>
+      <p class="panel-note">Shake your phone hard 3 times to trigger SOS without touching the screen.</p>
+      <label style="display:block; margin-top:8px; font-size:13px; color:var(--text-muted);" for="shakeSensitivityInput">Sensitivity (lower = triggers on a gentler shake)</label>
+      <input type="range" id="shakeSensitivityInput" min="10" max="30" step="1" style="width:100%;" aria-label="Shake sensitivity" />
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Voice trigger</h2>
+        <label class="switch"><input type="checkbox" id="voiceToggle" aria-label="Enable voice trigger for SOS" /><span class="slider"></span></label>
+      </div>
+      <p class="panel-note">While this tab is open and listening, saying "help me", "SOS", "save me" or "emergency" triggers an alert. Needs microphone permission and only works in supporting browsers.</p>
+      <input type="text" id="customVoiceWordInput" placeholder="Add your own trigger word/phrase (optional)" style="width:100%; margin-top:8px; background: var(--bg-raised-2); border:1px solid var(--line); color:var(--text); padding:10px; border-radius:10px;" />
+    </section>
+  </main>
+
+  <!-- ============ CONTACTS ============ -->
+  <main id="view-contacts" class="view">
+    <h1 class="view-title" data-i18n="contactsTitle">Emergency contacts</h1>
+    <p class="view-sub">These people get your alert and live location link.</p>
+
+    <form id="contactForm" class="contact-form">
+      <input type="text" id="contactName" placeholder="Name" required />
+      <input type="tel" id="contactPhone" placeholder="Phone number (with country code)" required />
+      <input type="email" id="contactEmail" placeholder="Email (optional)" />
+      <select id="contactGroup"></select>
+      <button type="submit">Add contact</button>
+    </form>
+
+    <div class="filter-chips" id="filterChips"></div>
+    <ul class="contact-list" id="contactList"></ul>
+  </main>
+
+  <!-- ============ TIPS ============ -->
+  <main id="view-tips" class="view">
+    <h1 class="view-title">Safety notes</h1>
+    <div class="filter-chips" id="tipsChips"></div>
+    <ul class="tips-list" id="tipsList"></ul>
+    <p class="tips-footer">This app is a tool, not a substitute for local emergency services. In immediate danger, call the numbers on the Home tab first.</p>
+  </main>
+
+  <!-- ============ MORE (menu) ============ -->
+  <main id="view-more" class="view">
+    <h1 class="view-title">More</h1>
+    <div class="menu-grid">
+      <button class="menu-card" data-open="profile"><span class="micon">🧑</span><span>Profile</span></button>
+      <button class="menu-card" data-open="medical"><span class="micon">⚕️</span><span>Medical Info</span></button>
+      <button class="menu-card" data-open="places"><span class="micon">🏠</span><span>Safe Places</span></button>
+      <button class="menu-card" data-open="history"><span class="micon">🕓</span><span>History</span></button>
+      <button class="menu-card" data-open="settings"><span class="micon">⚙️</span><span>Settings</span></button>
+    </div>
+  </main>
+
+  <!-- ============ PROFILE (sub-screen) ============ -->
+  <main id="view-profile" class="view">
+    <button class="back-btn" data-back="more">‹ Back</button>
+    <h1 class="view-title">Profile</h1>
+    <div class="profile-photo-row">
+      <img id="profilePhotoPreview" class="profile-photo" src="icons/icon-192.png" alt="Profile photo" />
+      <label class="sheet-btn ghost photo-upload-btn">Change photo<input type="file" id="profilePhotoInput" accept="image/*" hidden /></label>
+    </div>
+    <form id="profileForm" class="contact-form">
+      <input type="text" id="profileName" placeholder="Full name" />
+      <input type="number" id="profileAge" placeholder="Age" min="1" max="120" />
+      <input type="text" id="profileBlood" placeholder="Blood group (e.g. O+)" />
+      <input type="tel" id="profileEmergencyContact" placeholder="Primary emergency contact number" />
+      <input type="text" id="profileAddress" placeholder="Home address" />
+      <button type="submit">Save profile</button>
+    </form>
+  </main>
+
+  <!-- ============ MEDICAL INFO (sub-screen) ============ -->
+  <main id="view-medical" class="view">
+    <button class="back-btn" data-back="more">‹ Back</button>
+    <h1 class="view-title">Medical information</h1>
+    <p class="view-sub">Shown to first responders if needed. Stored only on this device.</p>
+    <form id="medicalForm" class="contact-form">
+      <input type="text" id="medBlood" placeholder="Blood group" />
+      <textarea id="medAllergies" placeholder="Allergies" rows="2"></textarea>
+      <textarea id="medConditions" placeholder="Existing conditions / diseases" rows="2"></textarea>
+      <textarea id="medMedications" placeholder="Current medications" rows="2"></textarea>
+      <input type="tel" id="medEmergencyContact" placeholder="Emergency contact number" />
+      <button type="submit">Save medical info</button>
+    </form>
+  </main>
+
+  <!-- ============ SAFE PLACES (sub-screen) ============ -->
+  <main id="view-places" class="view">
+    <button class="back-btn" data-back="more">‹ Back</button>
+    <h1 class="view-title">Safe places</h1>
+    <p class="view-sub">Save your current location under a label, then tap to navigate there anytime.</p>
+    <form id="placeForm" class="contact-form">
+      <input type="text" id="placeLabel" placeholder="Label (e.g. Home, College, Hostel)" required />
+      <button type="submit">Save current location as place</button>
+    </form>
+    <ul class="contact-list" id="placesList"></ul>
+  </main>
+
+  <!-- ============ HISTORY (sub-screen) ============ -->
+  <main id="view-history" class="view">
+    <button class="back-btn" data-back="more">‹ Back</button>
+    <h1 class="view-title">Emergency history</h1>
+    <p class="view-sub">A private log of alerts sent from this device.</p>
+    <button class="sheet-btn ghost" id="exportHistoryPdfBtn" style="margin-bottom:12px;">Export as PDF</button>
+    <ul class="contact-list" id="historyList"></ul>
+  </main>
+
+  <!-- ============ SETTINGS (sub-screen) ============ -->
+  <main id="view-settings" class="view">
+    <button class="back-btn" data-back="more">‹ Back</button>
+    <h1 class="view-title">Settings</h1>
+
+    <section class="panel">
+      <h2>Theme</h2>
+      <div class="filter-chips" id="themeChips">
+        <button class="chip" data-theme="dark">Dark</button>
+        <button class="chip" data-theme="light">Light</button>
+        <button class="chip" data-theme="pink">Pink</button>
+        <button class="chip" data-theme="blue">Blue</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Language</h2>
+      <div class="filter-chips" id="langChips">
+        <button class="chip" data-lang="en">English</button>
+        <button class="chip" data-lang="kn">ಕನ್ನಡ</button>
+        <button class="chip" data-lang="hi">हिंदी</button>
+        <button class="chip" data-lang="te">తెలుగు</button>
+        <button class="chip" data-lang="ta">தமிழ்</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Siren type</h2>
+      <div class="filter-chips" id="sirenChips">
+        <button class="chip" data-siren="police">Police</button>
+        <button class="chip" data-siren="ambulance">Ambulance</button>
+        <button class="chip" data-siren="alarm">Loud Alarm</button>
+        <button class="chip" data-siren="whistle">Whistle</button>
+        <button class="chip" data-siren="horn">Emergency Horn</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Recording mode</h2>
+      <div class="filter-chips" id="recModeChips">
+        <button class="chip" data-recmode="audio">Audio only</button>
+        <button class="chip" data-recmode="video">Video + audio</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Auto-send email (no tap)</h2>
+        <label class="switch"><input type="checkbox" id="autoEmailToggle" /><span class="slider"></span></label>
+      </div>
+      <p class="panel-note" id="autoEmailNote">Needs a free EmailJS account configured in emailjs-config.js — see README. Until then this stays off.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Fake callers</h2>
+      <div class="dial-grid" id="callerList"></div>
+      <form id="callerForm" class="contact-form" style="margin-top:12px;">
+        <input type="text" id="newCallerName" placeholder="Add a custom caller name" />
+        <button type="submit">Add caller</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Emergency PIN</h2>
+      <p class="panel-note">Set a PIN to lock Contacts, Settings, and Medical Info from casual access.</p>
+      <form id="pinForm" class="contact-form">
+        <input type="password" id="pinInput" placeholder="4-digit PIN" maxlength="4" inputmode="numeric" />
+        <button type="submit">Save PIN</button>
+      </form>
+      <button class="sheet-btn ghost" id="clearPinBtn">Remove PIN</button>
+    </section>
+
+    <section class="panel">
+      <h2>Duress PIN</h2>
+      <p class="panel-note">A second PIN that looks like it unlocks the app normally — but silently triggers your SOS instead. Give this one out if someone is forcing you to unlock your phone. Must be different from your real PIN.</p>
+      <form id="duressPinForm" class="contact-form">
+        <input type="password" id="duressPinInput" placeholder="4-digit duress PIN" maxlength="4" inputmode="numeric" />
+        <button type="submit">Save duress PIN</button>
+      </form>
+      <button class="sheet-btn ghost" id="clearDuressPinBtn">Remove duress PIN</button>
+    </section>
+
+    <section class="panel">
+      <h2>Nearby responder alerts <span class="beta-tag">Beta</span></h2>
+      <p class="panel-note">Experimental, and off by default on both sides. This is <b>not</b> a vetted responder network — it's a way to also notify other people nearby who have this app installed and have opted in below. There's no background check, no identity check, and no guarantee anyone sees it or responds. Only a rough ~1km area is ever shared, never your name or exact position — that stays behind a live-tracking link, same as with a saved contact. Needs the same free Firebase setup as live tracking (see README).</p>
+
+      <div class="panel-head">
+        <h3 style="margin:0;font-size:14px;">Broadcast my SOS to nearby responders</h3>
+        <label class="switch"><input type="checkbox" id="broadcastResponderToggle" /><span class="slider"></span></label>
+      </div>
+      <p class="panel-note" id="broadcastResponderNote">Off.</p>
+
+      <div class="panel-head">
+        <h3 style="margin:0;font-size:14px;">Notify me about nearby SOS alerts</h3>
+        <label class="switch"><input type="checkbox" id="listenResponderToggle" /><span class="slider"></span></label>
+      </div>
+      <p class="panel-note" id="listenResponderNote">Off. Only works while this app's tab is open and in the foreground — there's no push infrastructure here, so it can't reach you with the phone asleep or the tab closed.</p>
+      <div class="filter-chips" id="responderRadiusChips">
+        <button class="chip" data-radius="1">Within 1 km</button>
+        <button class="chip" data-radius="3">Within 3 km</button>
+        <button class="chip" data-radius="5">Within 5 km</button>
+        <button class="chip" data-radius="10">Within 10 km</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Backup &amp; restore</h2>
+      <p class="panel-note">Everything (contacts, profile, medical info, settings) lives only on this device. If you get a new phone or clear browser data, it's gone unless you back it up first.</p>
+      <button class="sheet-btn primary" id="exportDataBtn">Export backup file</button>
+      <label class="sheet-btn photo-upload-btn" style="text-align:center; margin-top:8px;">
+        Restore from backup file
+        <input type="file" id="importDataInput" accept="application/json" hidden />
+      </label>
+    </section>
+  </main>
+
+  <!-- First-run welcome -->
+  <div id="welcomeSheet" class="sheet-backdrop hidden">
+    <div class="sheet">
+      <p class="sheet-title">Welcome to Raksha</p>
+      <p class="sheet-sub">Quick setup — this takes under a minute. Add at least one emergency contact so SOS has someone to alert.</p>
+      <button class="sheet-btn primary" id="welcomeAddContactBtn">Add a contact now</button>
+      <button class="sheet-btn ghost" id="welcomeSkipBtn">I'll do it later</button>
+    </div>
+  </div>
+
+  <!-- Update available banner -->
+  <div id="updateBanner" class="update-banner hidden">
+    <span>A newer version is ready.</span>
+    <button id="updateReloadBtn">Reload</button>
+  </div>
+
+  <!-- Nearby responder alert banner (only shown if "Notify me about nearby SOS alerts" is on) -->
+  <div id="nearbyAlertBanner" class="update-banner nearby-alert-banner hidden">
+    <span id="nearbyAlertText">Someone nearby may need help.</span>
+    <button id="nearbyAlertDismissBtn">Dismiss</button>
+  </div>
+
+  <!-- ============ OVERLAYS ============ -->
+
+  <!-- Fake incoming call -->
+  <div id="fakeCallOverlay" class="overlay hidden">
+    <div class="call-top">
+      <div class="caller-avatar" id="fakeCallAvatar">M</div>
+      <div class="caller-name" id="fakeCallerName">Mom</div>
+      <div class="caller-sub">mobile</div>
+    </div>
+    <div class="call-actions">
+      <button id="declineCall" class="call-btn decline" aria-label="Decline">✕</button>
+      <button id="acceptCall" class="call-btn accept" aria-label="Accept">✓</button>
+    </div>
+  </div>
+
+  <!-- Fake caller picker -->
+  <div id="callerPickerSheet" class="sheet-backdrop hidden">
+    <div class="sheet">
+      <p class="sheet-title">Who's calling?</p>
+      <div class="dial-grid" id="callerPickerGrid"></div>
+      <button class="sheet-btn ghost" id="closeCallerPicker">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Fake WhatsApp chat -->
+  <div id="fakeWhatsappOverlay" class="overlay hidden wa-overlay">
+    <div class="wa-header">
+      <span id="waCloseBtn" class="wa-close">‹</span>
+      <div class="caller-avatar small" id="waAvatar">M</div>
+      <div><b id="waContactName">Mom</b><div class="caller-sub">online</div></div>
+    </div>
+    <div class="wa-body" id="waBody"></div>
+  </div>
+
+  <!-- Fake SMS -->
+  <div id="fakeSmsOverlay" class="overlay hidden sms-overlay">
+    <div class="sms-card">
+      <div class="sms-top"><b>Message</b><span id="smsCloseBtn">✕</span></div>
+      <div class="sms-from">Unknown</div>
+      <div class="sms-body">Hey, are you almost here? Waiting outside.</div>
+    </div>
+  </div>
+
+  <!-- Fake meeting notification -->
+  <div id="fakeMeetingOverlay" class="overlay hidden meeting-overlay">
+    <div class="meeting-card">
+      <div class="meeting-top">📅 Calendar</div>
+      <b>Urgent: Client call starting now</b>
+      <span class="caller-sub">Conference Room B · now</span>
+      <button class="sheet-btn primary" id="meetingCloseBtn">Dismiss</button>
+    </div>
+  </div>
+
+  <!-- Flashlight panel -->
+  <div id="flashlightSheet" class="sheet-backdrop hidden">
+    <div class="sheet">
+      <p class="sheet-title">Flashlight</p>
+      <p class="sheet-sub" id="torchStatus">Requesting camera torch access…</p>
+      <button class="sheet-btn" data-flash="slow">Slow blink</button>
+      <button class="sheet-btn" data-flash="fast">Fast blink</button>
+      <button class="sheet-btn" data-flash="morse">Morse SOS</button>
+      <button class="sheet-btn" data-flash="off">Turn off</button>
+      <button class="sheet-btn ghost" id="closeFlashSheet">Close</button>
+    </div>
+  </div>
+
+  <!-- Recorder panel -->
+  <div id="recordSheet" class="sheet-backdrop hidden">
+    <div class="sheet">
+      <p class="sheet-title" id="recordTitle">Recording — audio only</p>
+      <p class="sheet-sub" id="recordStatus">Not started</p>
+      <button class="sheet-btn primary" id="recordToggleBtn">Start recording</button>
+      <a class="sheet-btn" id="recordDownloadLink" style="display:none;" download>Download recording</a>
+      <button class="sheet-btn ghost" id="closeRecordSheet">Close</button>
+    </div>
+  </div>
+
+  <!-- PIN lock -->
+  <div id="pinSheet" class="sheet-backdrop hidden">
+    <div class="sheet">
+      <p class="sheet-title">Enter PIN</p>
+      <input type="password" id="pinCheckInput" maxlength="4" inputmode="numeric" class="pin-check-input" />
+      <button class="sheet-btn primary" id="pinCheckBtn">Unlock</button>
+      <button class="sheet-btn ghost" id="pinCancelBtn">Cancel</button>
+    </div>
+  </div>
+
+  <!-- SOS sent confirmation -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- SOS confirm sheet -->
+  <div id="sosSheet" class="sheet-backdrop hidden">
+    <div class="sheet">
+      <p class="sheet-title">Alert ready — <span id="sheetCount">0</span> contact(s)</p>
+      <p class="sheet-sub" id="sheetLocStatus">Location attached.</p>
+      <button id="sendSmsBtn" class="sheet-btn primary">Open Messages (SMS)</button>
+      <button id="sendEmailBtn" class="sheet-btn">Open Email</button>
+      <button id="shareTrackBtn" class="sheet-btn" style="display:none;">Share live tracking link</button>
+      <button id="closeSheetBtn" class="sheet-btn ghost">Close</button>
+    </div>
+  </div>
+
+  <nav class="tabbar" role="tablist" aria-label="Main navigation">
+    <button class="tab active" data-view="home" role="tab" aria-selected="true" aria-label="Home"><span class="ticon">◎</span><span>Home</span></button>
+    <button class="tab" data-view="contacts" role="tab" aria-selected="false" aria-label="Contacts"><span class="ticon">☰</span><span>Contacts</span></button>
+    <button class="tab" data-view="tips" role="tab" aria-selected="false" aria-label="Safety tips"><span class="ticon">✦</span><span>Safety</span></button>
+    <button class="tab" data-view="more" role="tab" aria-selected="false" aria-label="More options"><span class="ticon">⋯</span><span>More</span></button>
+  </nav>
+
+<script src="i18n.js"></script>
+<script src="firebase-config.js"></script>
+<script src="emailjs-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+<script type="module" src="tracking.js"></script>
+<script src="crypto-store.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
